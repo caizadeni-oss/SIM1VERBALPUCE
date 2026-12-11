@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Razonamiento Verbal - Admisión PUCE</title>
+    <!-- Carga de Tailwind CSS para el diseño moderno y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter para legibilidad óptima en lecturas extensas -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Estilos personalizados para barra de desplazamiento en lecturas */
+        .reading-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .reading-scroll::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 4px;
+        }
+        .reading-scroll::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        .reading-scroll::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Encabezado Institucional estilo PUCE -->
+    <header class="bg-[#003366] text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="bg-[#0072ce] p-2 rounded-lg font-bold text-xl tracking-wider shadow-inner">
+                    PUCE
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold leading-tight">Simulador de Admisión - Razonamiento Verbal</h1>
+                    <p class="text-xs text-blue-200">Nivel Universitario • 74 Reactivos Evaluativos</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <!-- Temporizador -->
+                <div class="bg-[#002244] px-4 py-2 rounded-lg border border-blue-800 flex items-center space-x-2">
+                    <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span id="timer" class="font-mono font-semibold text-base sm:text-lg text-white">00:00</span>
+                </div>
+                <button id="btn-finish-top" onclick="confirmFinish()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2 px-4 rounded-lg shadow transition text-sm">
+                    Finalizar Prueba
+                </button>
+            </div>
+        </div>
+        <!-- Barra de progreso global -->
+        <div class="w-full bg-blue-950 h-2">
+            <div id="progress-bar" class="bg-[#00a8e8] h-2 transition-all duration-300" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Pantalla de Bienvenida / Instrucciones -->
+        <div id="welcome-screen" class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-10 max-w-3xl mx-auto my-8">
+            <div class="text-center mb-6">
+                <span class="inline-block bg-blue-100 text-[#003366] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide mb-2">
+                    Preparación Examen de Ingreso
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Evaluación Integral de Aptitud Verbal</h2>
+                <p class="text-slate-600 mt-2">Diseñado bajo los estándares de exigencia académica de la Pontificia Universidad Católica del Ecuador.</p>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 mb-6 space-y-3 text-sm sm:text-base">
+                <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-[#0072ce]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                    Estructura del Simulador (74 Preguntas):
+                </h3>
+                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-700 pl-2">
+                    <li>• <strong>7</strong> Sinónimos contextuales</li>
+                    <li>• <strong>7</strong> Antónimos</li>
+                    <li>• <strong>7</strong> Término excluido</li>
+                    <li>• <strong>7</strong> Analogías verbales</li>
+                    <li>• <strong>7</strong> Implicación lógica ("Siempre tiene...")</li>
+                    <li>• <strong>7</strong> Completar oraciones</li>
+                    <li>• <strong>7</strong> Ordenamiento sintáctico</li>
+                    <li>• <strong>5 Lecturas extensas (+500 palabras)</strong> con 5 preguntas c/u (25 preguntas)</li>
+                </ul>
+            </div>
+
+            <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg mb-8 text-sm text-amber-900">
+                <strong>Nota Metodológica:</strong> Las opciones de respuesta se barajan dinámicamente en cada intento para evitar patrones predecibles. Lee con detenimiento cada enunciado y texto antes de seleccionar tu respuesta.
+            </div>
+
+            <div class="text-center">
+                <button onclick="startExam()" class="w-full sm:w-auto bg-[#003366] hover:bg-[#004c99] text-white font-bold py-3.5 px-8 rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5 text-lg">
+                    Comenzar Simulador Ahora
+                </button>
+            </div>
+        </div>
+
+        <!-- Interfaz del Examen -->
+        <div id="exam-screen" class="hidden flex flex-col lg:flex-row gap-6">
+            
+            <!-- Panel Lateral de Navegación por Secciones -->
+            <aside class="w-full lg:w-72 flex-shrink-0">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sticky top-24">
+                    <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wider mb-3 pb-2 border-b">Secciones de la Prueba</h3>
+                    <nav id="section-nav" class="space-y-1.5 max-h-[65vh] overflow-y-auto pr-1">
+                        <!-- Botones de secciones generados por JS -->
+                    </nav>
+                    <div class="mt-4 pt-3 border-t border-slate-200 text-xs text-slate-500 flex justify-between">
+                        <span>Respondidas:</span>
+                        <span id="answered-count" class="font-bold text-[#003366]">0 / 74</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Área Principal de Preguntas / Lecturas -->
+            <div class="flex-grow">
+                <div id="section-header" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-6">
+                    <span id="section-badge" class="bg-blue-100 text-[#003366] text-xs font-bold px-2.5 py-1 rounded-md uppercase">Sección</span>
+                    <h2 id="section-title" class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">Título de la Sección</h2>
+                    <p id="section-instruction" class="text-sm text-slate-600 mt-1">Instrucción específica.</p>
+                </div>
+
+                <!-- Contenedor de Lectura (solo visible en secciones de comprensión lectora) -->
+                <div id="reading-container" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#0072ce]">Texto de Comprensión Lectora</span>
+                        <span id="word-count-badge" class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-medium">~550 palabras</span>
+                    </div>
+                    <div id="reading-text" class="prose max-w-none text-slate-800 leading-relaxed text-justify space-y-4 max-h-96 overflow-y-auto pr-3 reading-scroll text-sm sm:text-base">
+                        <!-- Texto de la lectura -->
+                    </div>
+                </div>
+
+                <!-- Lista de Preguntas de la Sección Actual -->
+                <div id="questions-container" class="space-y-6">
+                    <!-- Tarjetas de preguntas generadas por JS -->
+                </div>
+
+                <!-- Navegación Inferior -->
+                <div class="mt-8 flex justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <button id="btn-prev" onclick="changeSection(-1)" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                        ← Anterior
+                    </button>
+                    <span id="section-indicator" class="text-sm font-medium text-slate-500">Sección 1 de 12</span>
+                    <button id="btn-next" onclick="changeSection(1)" class="px-5 py-2.5 rounded-xl bg-[#003366] text-white font-semibold hover:bg-[#004c99] transition">
+                        Siguiente →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Resultados -->
+        <div id="results-screen" class="hidden max-w-4xl mx-auto my-6">
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-10 mb-6 text-center">
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Resultados de la Evaluación</h2>
+                <p class="text-slate-600 mt-1">Simulador de Razonamiento Verbal - PUCE</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-8">
+                    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-5">
+                        <span class="text-sm font-semibold text-blue-800 uppercase">Puntaje Total</span>
+                        <div id="score-total" class="text-4xl font-extrabold text-[#003366] mt-1">0 / 74</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5">
+                        <span class="text-sm font-semibold text-emerald-800 uppercase">Nota sobre 1000</span>
+                        <div id="score-thousand" class="text-4xl font-extrabold text-emerald-700 mt-1">0 pts</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5">
+                        <span class="text-sm font-semibold text-slate-700 uppercase">Tiempo Empleado</span>
+                        <div id="final-time" class="text-4xl font-extrabold text-slate-800 mt-1">00:00</div>
+                    </div>
+                </div>
+
+                <!-- Desglose por categoría -->
+                <div class="text-left mb-8">
+                    <h3 class="font-bold text-lg text-slate-800 mb-3 border-b pb-2">Desempeño por Componente</h3>
+                    <div id="category-breakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <!-- Desglose generado por JS -->
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button onclick="toggleReview()" class="bg-[#0072ce] hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-xl shadow transition">
+                        Revisar Respuestas y Explicaciones
+                    </button>
+                    <button onclick="location.reload()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold py-3 px-6 rounded-xl transition">
+                        Reiniciar con Nuevo Orden Aleatorio
+                    </button>
+                </div>
+            </div>
+
+            <!-- Contenedor de Revisión Detallada -->
+            <div id="review-container" class="hidden space-y-6">
+                <!-- Revisión generada por JS -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal Personalizado de Confirmación (Reemplazo de confirm/alert) -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <h3 id="modal-title" class="text-xl font-bold text-slate-900">¿Finalizar simulación?</h3>
+            <p id="modal-body" class="text-slate-600 mt-2 text-sm">Aún tienes preguntas sin responder. ¿Estás seguro de que deseas entregar tu evaluación ahora?</p>
+            <div class="mt-6 flex justify-end space-x-3">
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50">
+                    Continuar Examen
+                </button>
+                <button onclick="finishExam()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-500">
+                    Sí, Calificar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // BASE DE DATOS DE REACTIVOS NIVEL ADMISIÓN UNIVERSITARIA (PUCE)
+        // Cada pregunta almacena la respuesta correcta en index 0 de 'rawOptions'
+        // y luego el motor baraja aleatoriamente las opciones para evitar patrones.
+        // ============================================================================
+
+        const examSections = [
+            {
+                id: "sinonimos",
+                title: "1. Sinónimos Contextuales",
+                instruction: "Seleccione la palabra cuyo significado sea más semejante al término en mayúsculas, considerando el rigor académico.",
+                questions: [
+                    {
+                        q: "El discurso del catedrático estuvo plagado de términos ABSTRUSOS que dificultaron la comprensión del auditorio.",
+                        rawOptions: ["Ininteligibles", "Triviales", "Diáfanos", "Elocuentes"],
+                        explanation: "'Abstruso' significa recóndito, de difícil comprensión o inteligencia; su sinónimo directo es 'ininteligible'."
+                    },
+                    {
+                        q: "La actitud PROTERVA del funcionario generó el rechazo unánime de la comunidad universitaria.",
+                        rawOptions: ["Perversa", "Magnánima", "Candorosa", "Diligente"],
+                        explanation: "'Protervo' alude a alguien perverso, obstinado en la maldad o iniquidad."
+                    },
+                    {
+                        q: "Ante la crisis económica, el consejo recomendó medidas de carácter PALIATIVO mientras se estructuraba la reforma.",
+                        rawOptions: ["Mitigante", "Agravante", "Definitivo", "Punitivo"],
+                        explanation: "Un 'paliativo' sirve para mitigar, suavizar o atenuar el rigor de un daño o problema sin resolverlo de raíz."
+                    },
+                    {
+                        q: "El historiador logró DILUCIDAR las causas reales del conflicto tras analizar los archivos inéditos.",
+                        rawOptions: ["Esclarecer", "Ofuscar", "Soslayar", "Teriversar"],
+                        explanation: "'Dilucidar' significa aclarar y explicar un asunto, especialmente si es confuso o controvertido."
+                    },
+                    {
+                        q: "Su carácter PUSILÁNIME le impidió asumir el liderazgo en el momento más crítico del proyecto.",
+                        rawOptions: ["Apocado", "Temerario", "Resuelto", "Altivo"],
+                        explanation: "'Pusilánime' describe a una persona falta de ánimo y valor para tolerar las desgracias o intentar cosas grandes; 'apocado'."
+                    },
+                    {
+                        q: "El tratado internacional fue redactado con una ambigüedad DELIBERADA para facilitar su ratificación.",
+                        rawOptions: ["Premeditada", "Fortuita", "Espontánea", "Involuntaria"],
+                        explanation: "'Deliberado' es aquello que se hace con intención, voluntaria y premeditadamente."
+                    },
+                    {
+                        q: "La crítica literaria calificó la novela como una obra INANE, carente de profundidad filosófica.",
+                        rawOptions: ["Insustancial", "Trascendente", "Fecunda", "Sublime"],
+                        explanation: "'Inane' significa vano, fútil, inútil o insustancial."
+                    }
+                ]
+            },
+            {
+                id: "antonimos",
+                title: "2. Antónimos",
+                instruction: "Identifique el término cuyo significado sea estrictamente opuesto al de la palabra base.",
+                questions: [
+                    {
+                        q: "EXACERBAR",
+                        rawOptions: ["Aplacar", "Irritar", "Enconar", "Avivar"],
+                        explanation: "'Exacerbar' es intensificar o irritar un sentimiento o dolencia; su opuesto es 'aplacar' (calmar, amansar)."
+                    },
+                    {
+                        q: "INMARCESIBLE",
+                        rawOptions: ["Marchitable", "Imperecedero", "Eterno", "Perenne"],
+                        explanation: "'Inmarcesible' significa que no se puede marchitar; por ende, su antónimo es 'marchitable'."
+                    },
+                    {
+                        q: "PERSPICACIA",
+                        rawOptions: ["Torpeza", "Agudeza", "Sagacidad", "Penetración"],
+                        explanation: "'Perspicacia' es agudeza y penetración de ingenio; lo opuesto es 'torpeza' o estolidez."
+                    },
+                    {
+                        q: "PROLÍFICO",
+                        rawOptions: ["Estéril", "Fecundo", "Ubérrimo", "Copioso"],
+                        explanation: "'Prolífico' alude a quien tiene virtud de engendrar o producir abundantemente; su antónimo es 'estéril'."
+                    },
+                    {
+                        q: "VENIAL",
+                        rawOptions: ["Imperdonable", "Leve", "Insignificante", "Excusable"],
+                        explanation: "Una falta 'venial' es leve y fácil de perdonar; su opuesto exacto es 'imperdonable' o grave."
+                    },
+                    {
+                        q: "MAGNÁNIMO",
+                        rawOptions: ["Mezquino", "Generoso", "Altruista", "Dadivoso"],
+                        explanation: "'Magnánimo' indica grandeza y elevación de ánimo y generosidad; lo contrario es 'mezquino'."
+                    },
+                    {
+                        q: "EFÍMERO",
+                        rawOptions: ["Sempiterno", "Fugaz", "Transitorio", "Pasajero"],
+                        explanation: "'Efímero' es aquello que dura muy poco tiempo; 'sempiterno' significa que durará siempre."
+                    }
+                ]
+            },
+            {
+                id: "termino_excluido",
+                title: "3. Término Excluido",
+                instruction: "Determine la palabra que no guarda relación semántica o lógica con el campo conceptual de las demás.",
+                questions: [
+                    {
+                        q: "EPISTEMOLOGÍA",
+                        rawOptions: ["Axiología", "Conocimiento", "Ciencia", "Método"],
+                        explanation: "Conocimiento, ciencia y método son objetos de estudio directos de la epistemología; la axiología es otra rama filosófica (valores)."
+                    },
+                    {
+                        q: "ELOCUENCIA",
+                        rawOptions: ["Locuacidad", "Oratoria", "Retórica", "Persuasión"],
+                        explanation: "Oratoria, retórica y persuasión refieren al arte de hablar bien; 'locuacidad' implica hablar mucho, a menudo sin sustancia."
+                    },
+                    {
+                        q: "INDOLENCIA",
+                        rawOptions: ["Flemático", "Apatía", "Abulia", "Desidia"],
+                        explanation: "Apatía, abulia y desidia son sustantivos abstractos sinónimos de pereza/falta de voluntad; 'flemático' es un adjetivo."
+                    },
+                    {
+                        q: "SILOGISMO",
+                        rawOptions: ["Sofisma", "Premisa", "Deducción", "Conclusión"],
+                        explanation: "Premisa, deducción y conclusión son elementos estructurales válidos del silogismo; el sofisma es un razonamiento falaz."
+                    },
+                    {
+                        q: "PRÓLOGO",
+                        rawOptions: ["Epílogo", "Prefacio", "Preámbulo", "Exordio"],
+                        explanation: "Prefacio, preámbulo y exordio son sinónimos de introducción; 'epílogo' es la parte final de una obra."
+                    },
+                    {
+                        q: "DÉSPOTA",
+                        rawOptions: ["Anarquista", "Autócrata", "Tirano", "Dictador"],
+                        explanation: "Autócrata, tirano y dictador ejercen poder absoluto; el anarquista propugna la supresión de toda autoridad."
+                    },
+                    {
+                        q: "ACRISOLAR",
+                        rawOptions: ["Macular", "Purificar", "Depurar", "Refinar"],
+                        explanation: "Purificar, depurar y refinar son sinónimos de acrisolar; 'macular' significa manchar o deslustrar."
+                    }
+                ]
+            },
+            {
+                id: "analogias",
+                title: "4. Analogías Verbales",
+                instruction: "Identifique el par de palabras que reproduzca la misma relación lógica presente en el par base.",
+                questions: [
+                    {
+                        q: "CATÁLOGO : LIBRO ::",
+                        rawOptions: ["Inventario : Mercancía", "Índice : Capítulo", "Diccionario : Palabra", "Hemeroteca : Periódico"],
+                        explanation: "Relación de registro ordenado de elementos: un catálogo lista libros; un inventario lista mercancías."
+                    },
+                    {
+                        q: "HEMORRAGIA : DESANGRAMIENTO ::",
+                        rawOptions: ["Inundación : Aniegamiento", "Chispa : Incendio", "Fiebre : Infección", "Terremoto : Réplica"],
+                        explanation: "Relación de causa a efecto inmediato/proceso resultante: la hemorragia produce desangramiento; la inundación produce aniegamiento."
+                    },
+                    {
+                        q: "ESCALPELO : CIRUJANO ::",
+                        rawOptions: ["Cincel : Escultor", "Estetoscopio : Paciente", "Martillo : Clavo", "Pincel : Lienzo"],
+                        explanation: "Relación instrumento de corte/precisión a profesional que lo manipula: el cirujano usa el escalpelo; el escultor usa el cincel."
+                    },
+                    {
+                        q: "NEGLIGENCIA : ACCIDENTE ::",
+                        rawOptions: ["Incuria : Deterioro", "Esfuerzo : Fatiga", "Estudio : Sabiduría", "Prudencia : Cautela"],
+                        explanation: "Relación de falta de cuidado a consecuencia negativa: la negligencia causa accidentes; la incuria (descuido) causa deterioro."
+                    },
+                    {
+                        q: "SÍNTOMA : ENFERMEDAD ::",
+                        rawOptions: ["Indicio : Delito", "Humo : Fuego", "Huella : Pie", "Nube : Lluvia"],
+                        explanation: "Relación de manifestación observable que permite inferir un fenómeno complejo: el síntoma revela enfermedad; el indicio revela delito."
+                    },
+                    {
+                        q: "EFÍMERO : PERDURABLE ::",
+                        rawOptions: ["Fútil : Trascendente", "Breve : Corto", "Sutil : Delicado", "Arcaico : Antiguo"],
+                        explanation: "Relación de antonimia directa: efímero es opuesto a perdurable, así como fútil (sin importancia) es opuesto a trascendente."
+                    },
+                    {
+                        q: "AXIOMA : EVIDENCIA ::",
+                        rawOptions: ["Dogma : Fe", "Hipótesis : Comprobación", "Teorema : Demostración", "Postulado : Duda"],
+                        explanation: "Relación de principio y su fundamento de aceptación: el axioma se acepta por evidencia; el dogma se acepta por fe."
+                    }
+                ]
+            },
+            {
+                id: "implicacion_logica",
+                title: "5. Implicación Lógica (Esencialidad)",
+                instruction: "Determine qué elemento es indispensable y consustancial para la existencia del concepto enunciado (ej. 'Un mercado siempre tiene...').",
+                questions: [
+                    {
+                        q: "Un debate académico SIEMPRE tiene:",
+                        rawOptions: ["Controversia", "Moderador", "Público", "Votación"],
+                        explanation: "Sin contraposición de ideas o controversia no existe debate; el moderador, público o votación son contingentes."
+                    },
+                    {
+                        q: "Una democracia SIEMPRE tiene:",
+                        rawOptions: ["Ciudadanía", "Parlamento", "Constitución escrita", "Partidos políticos"],
+                        explanation: "La democracia (poder del pueblo) requiere esencialmente ciudadanos; existen democracias sin constitución escrita (Reino Unido) o sin partidos."
+                    },
+                    {
+                        q: "Un triángulo SIEMPRE tiene:",
+                        rawOptions: ["Tres vértices", "Ángulos agudos", "Lados iguales", "Un ángulo recto"],
+                        explanation: "Por definición geométrica, todo triángulo posee tres vértices y tres lados; los ángulos rectos o lados iguales dependen del tipo."
+                    },
+                    {
+                        q: "Un contrato SIEMPRE tiene:",
+                        rawOptions: ["Acuerdo de voluntades", "Notario", "Cláusula penal", "Documento impreso"],
+                        explanation: "Jurídicamente, la esencia de todo contrato es el consentimiento o acuerdo de voluntades (existen contratos verbales)."
+                    },
+                    {
+                        q: "Una biografía SIEMPRE tiene:",
+                        rawOptions: ["Trayectoria vital", "Fotografías", "Bibliografía", "Entrevistas"],
+                        explanation: "Toda biografía narra la trayectoria vital de una persona; los demás elementos son recursos editoriales opcionales."
+                    },
+                    {
+                        q: "Un algoritmo SIEMPRE tiene:",
+                        rawOptions: ["Secuencia finita de pasos", "Código binario", "Interfaz gráfica", "Lenguaje de programación"],
+                        explanation: "Un algoritmo es un conjunto ordenado y finito de operaciones para resolver un problema, independientemente de si se programa en computadora."
+                    },
+                    {
+                        q: "Una metáfora SIEMPRE tiene:",
+                        rawOptions: ["Traslación de sentido", "Rima consonante", "Comparación explícita ('como')", "Métrica regular"],
+                        explanation: "La metáfora consiste en trasladar el sentido recto de las voces a otro figurado en virtud de una comparación tácita."
+                    }
+                ]
+            },
+            {
+                id: "completar_oraciones",
+                title: "6. Completar Oraciones",
+                instruction: "Elija el par o trío de conectores y términos que restituya la coherencia sintáctica y lógica de la oración.",
+                questions: [
+                    {
+                        q: "La investigación científica no busca verdades _________, _________ aproximaciones cada vez más rigurosas a la realidad.",
+                        rawOptions: ["absolutas - sino", "relativas - pero", "dogmáticas - aunque", "efímeras - mas"],
+                        explanation: "Se requiere un adjetivo que exprese totalidad ('absolutas') negado por el 'no', seguido de la conjunción adversativa excluyente 'sino'."
+                    },
+                    {
+                        q: "_________ las evidencias empíricas refutaban su hipótesis, el investigador se aferró a ella con _________ obstinación.",
+                        rawOptions: ["Aunque - contumaz", "Porque - dócil", "Si bien - efímera", "Dado que - lúcida"],
+                        explanation: "'Aunque' introduce la concesión frente a la refutación, y 'contumaz' (terco, porfiado) califica adecuadamente la obstinación."
+                    },
+                    {
+                        q: "El estilo literario de aquel ensayista se caracteriza por su _________; logra expresar ideas complejas con _________ palabras.",
+                        rawOptions: ["concisión - escasas", "prolijidad - abundantes", "ambigüedad - precisas", "redundancia - pocas"],
+                        explanation: "'Concisión' significa brevedad y economía de medios al expresar un concepto con exactitud, lo cual exige 'escasas' palabras."
+                    },
+                    {
+                        q: "La verdadera tolerancia no implica _________ ante la injusticia, _________ el respeto irrestricto a la dignidad humana.",
+                        rawOptions: ["pasividad - sino", "indignación - pero", "complicidad - aunque", "neutralidad - mas"],
+                        explanation: "Contrapone lo que no es tolerancia ('pasividad') con lo que sí lo es mediante el conector adversativo 'sino'."
+                    },
+                    {
+                        q: "_________ el desarrollo tecnológico ha facilitado el acceso a la información, _________ ha generado nuevos desafíos éticos.",
+                        rawOptions: ["Si bien - también", "Debido a que - nunca", "Puesto que - jamás", "A pesar de que - tampoco"],
+                        explanation: "Estructura concesiva-aditiva: 'Si bien' reconoce un logro positivo y 'también' añade una consecuencia problemática simultánea."
+                    },
+                    {
+                        q: "Sus argumentos parecían _________ a primera vista; _________, un análisis lógico reveló múltiples falacias.",
+                        rawOptions: ["irrefutables - sin embargo", "endebles - por lo tanto", "falaces - en consecuencia", "absurdos - no obstante"],
+                        explanation: "'Irrefutables' contrasta con el hallazgo posterior de falacias, enlace que exige el conector adversativo 'sin embargo'."
+                    },
+                    {
+                        q: "La memoria histórica es _________ para evitar la repetición de errores pasados; _________, su manipulación conduce al fanatismo.",
+                        rawOptions: ["imprescindible - no obstante", "superflua - por ende", "accesoria - sin embargo", "nociva - en cambio"],
+                        explanation: "La primera cláusula afirma la necesidad vital ('imprescindible') de la memoria, y 'no obstante' introduce la advertencia sobre su mal uso."
+                    }
+                ]
+            },
+            {
+                id: "ordenar_oraciones",
+                title: "7. Ordenamiento Sintáctico y Coherencia",
+                instruction: "Ordene los segmentos numerados para construir una oración gramaticalmente correcta y con pleno sentido lógico.",
+                questions: [
+                    {
+                        q: "1. de las instituciones democráticas / 2. la corrupción estructural / 3. erosiona progresivamente / 4. la legitimidad / 5. y debilita el tejido social",
+                        rawOptions: ["2, 3, 4, 1, 5", "4, 1, 3, 2, 5", "2, 5, 3, 4, 1", "1, 4, 3, 2, 5"],
+                        explanation: "Orden lógico (Sujeto + Verbo + Objeto Directo + Complemento + Coordinada): 'La corrupción estructural (2) erosiona progresivamente (3) la legitimidad (4) de las instituciones democráticas (1) y debilita el tejido social (5)'."
+                    },
+                    {
+                        q: "1. sin una lectura crítica / 2. la sobreabundancia de datos / 3. en lugar de generar conocimiento / 4. produce desinformación / 5. en la era digital",
+                        rawOptions: ["2, 5, 1, 4, 3", "5, 1, 2, 3, 4", "1, 2, 4, 3, 5", "2, 4, 1, 5, 3"],
+                        explanation: "'La sobreabundancia de datos (2) en la era digital (5) sin una lectura crítica (1) produce desinformación (4) en lugar de generar conocimiento (3)'."
+                    },
+                    {
+                        q: "1. requiere tanto rigor metodológico / 2. la formulación de teorías científicas / 3. frente a los paradigmas vigentes / 4. como audacia intelectual / 5. para cuestionar supuestos",
+                        rawOptions: ["2, 1, 4, 5, 3", "1, 4, 2, 5, 3", "2, 3, 1, 4, 5", "5, 3, 2, 1, 4"],
+                        explanation: "'La formulación de teorías científicas (2) requiere tanto rigor metodológico (1) como audacia intelectual (4) para cuestionar supuestos (5) frente a los paradigmas vigentes (3)'."
+                    },
+                    {
+                        q: "1. de la biodiversidad andina / 2. constituye una amenaza directa / 3. para la sostenibilidad hídrica / 4. la expansión descontrolada / 5. de la frontera agrícola",
+                        rawOptions: ["4, 5, 2, 3, 1", "2, 3, 1, 4, 5", "4, 1, 2, 3, 5", "5, 4, 2, 1, 3"],
+                        explanation: "'La expansión descontrolada (4) de la frontera agrícola (5) constituye una amenaza directa (2) para la sostenibilidad hídrica (3) de la biodiversidad andina (1)'."
+                    },
+                    {
+                        q: "1. permiten comprender / 2. los hallazgos arqueológicos / 3. de las sociedades precolombinas / 4. recientes en la Amazonía / 5. la complejidad urbanística",
+                        rawOptions: ["2, 4, 1, 5, 3", "5, 3, 1, 2, 4", "2, 1, 5, 4, 3", "4, 2, 5, 3, 1"],
+                        explanation: "'Los hallazgos arqueológicos (2) recientes en la Amazonía (4) permiten comprender (1) la complejidad urbanística (5) de las sociedades precolombinas (3)'."
+                    },
+                    {
+                        q: "1. no radica en la ausencia de conflictos / 2. de resolverlos pacíficamente / 3. la madurez de una sociedad / 4. sino en su capacidad institucional / 5. mediante el diálogo",
+                        rawOptions: ["3, 1, 4, 2, 5", "1, 3, 4, 5, 2", "3, 4, 2, 1, 5", "4, 2, 5, 3, 1"],
+                        explanation: "'La madurez de una sociedad (3) no radica en la ausencia de conflictos (1) sino en su capacidad institucional (4) de resolverlos pacíficamente (2) mediante el diálogo (5)'."
+                    },
+                    {
+                        q: "1. transforma nuestra percepción / 2. el aprendizaje de una segunda lengua / 3. y amplía los horizontes / 4. de la realidad cultural / 5. del pensamiento abstracto",
+                        rawOptions: ["2, 1, 4, 3, 5", "1, 4, 2, 3, 5", "2, 3, 5, 1, 4", "4, 1, 2, 3, 5"],
+                        explanation: "'El aprendizaje de una segunda lengua (2) transforma nuestra percepción (1) de la realidad cultural (4) y amplía los horizontes (3) del pensamiento abstracto (5)'."
+                    }
+                ]
+            },
+            // ========================================================================
+            // 5 LECTURAS DE MÁS DE 500 PALABRAS CON 5 PREGUNTAS CADA UNA
+            // ========================================================================
+            {
+                id: "lectura_1",
+                title: "8. Comprensión Lectora I: Filosofía de la Ciencia",
+                instruction: "Lea atentamente el siguiente texto académico (+520 palabras) y responda las 5 preguntas de análisis literal, inferencial y macroestructural.",
+                readingText: `
+                    <p>Durante gran parte del siglo XX, la filosofía de la ciencia estuvo dominada por el empirismo lógico, una corriente que concebía el progreso científico como una acumulación lineal, objetiva y casi inexorable de verdades verificadas mediante la observación rigurosa y la experimentación controlada. Bajo esta óptica positivista, las teorías científicas se validaban únicamente cuando sus enunciados podían someterse a una verificación empírica directa, descartando cualquier proposición metafísica como carente de sentido cognitivo. Sin embargo, esta imagen idealizada de la actividad científica comenzó a resquebrajarse de manera irreversible en 1962, con la publicación de <em>La estructura de las revoluciones científicas</em>, obra seminal del físico e historiador Thomas Kuhn.</p>
+                    <p>Kuhn introdujo una perspectiva radicalmente distinta al sostener que la ciencia no avanza mediante una mera adición gradual de conocimientos, sino a través de discontinuidades profundas denominadas «cambios de paradigma». Para Kuhn, un paradigma consiste en un conjunto de realizaciones científicas universalmente reconocidas que, durante cierto tiempo, proporcionan modelos de problemas y soluciones a una comunidad de investigadores. Mientras un paradigma goza de consenso, los científicos practican lo que el autor denomina «ciencia normal»: una labor minuciosa de resolución de enigmas dentro de los límites conceptuales y metodológicos establecidos por dicho marco teórico, sin cuestionar sus fundamentos esenciales.</p>
+                    <p>No obstante, el ejercicio sostenido de la ciencia normal inevitablemente conduce al descubrimiento de «anomalías», es decir, fenómenos empíricos que resisten toda explicación dentro de las reglas del paradigma vigente. Al principio, la comunidad científica suele minimizar estas anomalías, considerándolas errores instrumentales o problemas secundarios que eventualmente serán resueltos. Pero cuando las anomalías se acumulan, persisten y afectan los cimientos mismos de la teoría dominante, se desencadena una crisis epistémica. Es precisamente en este estado de incertidumbre donde emergen teorías rivales que proponen una reorganización completa de los conceptos fundamentales, dando lugar a una revolución científica.</p>
+                    <p>Uno de los aspectos más controvertidos y fascinantes de la propuesta kuhniana es la tesis de la «inconmensurabilidad». Según esta noción, dos paradigmas sucesivos —como la física newtoniana y la relatividad einsteiniana— son lógicamente incompatibles y no pueden medirse con un mismo rasero neutral, puesto que cada uno define de manera distinta qué cuenta como un problema legítimo, qué métodos son válidos e incluso cuál es el significado de términos aparentemente idénticos como «masa» o «espacio». Por consiguiente, la transición de un paradigma a otro no ocurre exclusivamente por una demostración lógica irrefutable, sino que involucra factores sociológicos, psicológicos y persuasivos dentro de la comunidad científica, asemejándose a un cambio de percepción visual o gestalt.</p>
+                    <p>A pesar de las críticas que acusaron a Kuhn de abrir las puertas al relativismo epistemológico, su legado transformó definitivamente nuestra comprensión del quehacer científico. Al demostrar que la ciencia es una empresa profundamente humana, situada históricamente y condicionada por consensos comunitarios, Kuhn obligó a superar la ingenua dicotomía entre hechos puros y teorías abstractas, revelando que toda observación científica está inevitablemente cargada de teoría.</p>
+                `,
+                questions: [
+                    {
+                        q: "¿Cuál es el título más adecuado para el texto anterior?",
+                        rawOptions: [
+                            "La revolución kuhniana: paradigmas y discontinuidades en la ciencia",
+                            "El triunfo definitivo del empirismo lógico en el siglo XX",
+                            "La física newtoniana frente a la relatividad einsteiniana",
+                            "El relativismo absoluto como único método de investigación"
+                        ],
+                        explanation: "El eje central del texto es el aporte de Thomas Kuhn al explicar cómo evoluciona la ciencia mediante paradigmas, anomalías y revoluciones."
+                    },
+                    {
+                        q: "¿Cuál es la idea principal del texto?",
+                        rawOptions: [
+                            "El progreso científico no es una acumulación lineal de verdades, sino una sucesión discontinua de paradigmas transformados por crisis y revoluciones.",
+                            "La ciencia normal es un período improductivo que impide el descubrimiento de fenómenos empíricos relevantes.",
+                            "Los factores psicológicos y sociológicos invalidan por completo la objetividad de la experimentación controlada.",
+                            "El empirismo lógico logró demostrar que toda observación científica carece de carga teórica previa."
+                        ],
+                        explanation: "Esta opción sintetiza la tesis central de Kuhn expuesta a lo largo de los cinco párrafos."
+                    },
+                    {
+                        q: "De acuerdo con el texto, ¿qué caracteriza literalmente a la 'ciencia normal'?",
+                        rawOptions: [
+                            "La resolución de enigmas dentro de los límites conceptuales de un paradigma consensuado sin cuestionar sus bases.",
+                            "La búsqueda constante de anomalías para destruir las teorías dominantes de manera inmediata.",
+                            "La eliminación de todo enunciado metafísico mediante la verificación empírica directa.",
+                            "La comparación neutral entre dos marcos teóricos incompatibles mediante un rasero común."
+                        ],
+                        explanation: "Literalmente en el segundo párrafo se define la ciencia normal como 'una labor minuciosa de resolución de enigmas dentro de los límites conceptuales y metodológicos establecidos'."
+                    },
+                    {
+                        q: "A partir de la tesis de la 'inconmensurabilidad' descrita en el cuarto párrafo, se puede inferir que:",
+                        rawOptions: [
+                            "Un mismo término científico puede adquirir definiciones radicalmente distintas al pasar de un paradigma a otro.",
+                            "La teoría de Einstein demostró que las leyes de Newton eran completamente falsas en cualquier contexto.",
+                            "Los científicos abandonan un paradigma únicamente cuando encuentran una prueba matemática incontrovertible.",
+                            "Es imposible que existan revoluciones científicas en disciplinas como la física o la química."
+                        ],
+                        explanation: "El texto señala explícitamente que cada paradigma redefine 'incluso cuál es el significado de términos aparentemente idénticos como masa o espacio'."
+                    },
+                    {
+                        q: "Del párrafo final se infiere que la postura de Kuhn frente a la observación científica sostiene que:",
+                        rawOptions: [
+                            "Los datos empíricos siempre son interpretados desde un marco conceptual previo del investigador.",
+                            "La historia de la ciencia carece de relevancia para comprender los métodos actuales.",
+                            "Los hechos puros existen de forma independiente a cualquier teoría humana.",
+                            "Las críticas sobre el relativismo invalidaron la totalidad de su obra publicada en 1962."
+                        ],
+                        explanation: "La frase final afirma que 'toda observación científica está inevitablemente cargada de teoría', superando la idea de hechos puros aislados."
+                    }
+                ]
+            },
+            {
+                id: "lectura_2",
+                title: "9. Comprensión Lectora II: Ecología y Páramos Andinos",
+                instruction: "Lea atentamente el siguiente texto científico-ambiental (+530 palabras) y responda las 5 preguntas planteadas.",
+                readingText: `
+                    <p>En las altas cumbres de los Andes tropicales, por encima del límite superior del bosque montano y por debajo de las nieves perpetuas, se extiende uno de los ecosistemas más singulares y estratégicos del planeta: el páramo. Este bioma neotropical, que abarca territorios discontinuos desde Venezuela hasta el norte del Perú, concentra una biodiversidad excepcional con altísimos niveles de endemismo. Sin embargo, más allá de su incalculable valor biológico, el páramo desempeña una función ecosistémica insustituible para millones de habitantes de las regiones andinas: actúa como una inmensa esponja natural que regula el ciclo hidrológico y abastece de agua dulce a grandes urbes como Quito, Bogotá y Cuenca.</p>
+                    <p>La extraordinaria capacidad de retención hídrica del páramo no responde a la abundancia de precipitaciones —que en muchos sectores son moderadas—, sino a una combinación única de factores climáticos, edáficos y botánicos. Las bajas temperaturas predominantes durante todo el año ralentizan drásticamente la descomposición de la materia orgánica, dando origen a suelos volcánicos profundos, negros y extremadamente porosos conocidos como andosoles. Estos suelos poseen una estructura molecular capaz de retener hasta tres veces su propio peso en agua, liberándola de manera lenta, constante y filtrada hacia las cuencas bajas incluso durante las estaciones secas.</p>
+                    <p>A esta arquitectura edáfica se suma la adaptación evolutiva de su flora característica. Plantas emblemáticas como los frailejones (<em>Espeletia</em>), los pajonales de calamagrostis y las almohadillas vegetales han desarrollado estructuras morfológicas especializadas —como hojas vellosas, crecimiento en roseta y retención de hojas marcescentes alrededor del tallo— que les permiten protegerse de la intensa radiación ultravioleta y de las heladas nocturnas, al tiempo que capturan la humedad proveniente de la neblina rasante y minimizan la evapotranspiración.</p>
+                    <p>A pesar de su resiliencia frente a condiciones climáticas extremas, el equilibrio ecológico del páramo es sumamente frágil ante las perturbaciones antrópicas. Durante las últimas décadas, el avance descontrolado de la frontera agropecuaria, la quema periódica de pajonales para estimular el rebrote de pastos tiernos destinados al ganado, la forestación con especies exóticas como el pino y el eucalipto, y la minería metálica a gran escala han degradado severamente vastas extensiones de este ecosistema. Cuando se destruye la cobertura vegetal nativa y se compacta o deseca el suelo volcánico, los andosoles pierden de forma irreversible su estructura esponjosa, transformándose en polvo hidrofóbico incapaz de almacenar agua.</p>
+                    <p>Las consecuencias de esta degradación trascienden el ámbito estrictamente ambiental y se proyectan hacia la seguridad hídrica y alimentaria de toda la región. La pérdida de regulación hídrica provoca un régimen fluvial bimodal extremo: inundaciones y deslaves devastadores durante la época lluviosa, seguidos de sequías severas en el estiaje. Por ello, la conservación integral de los páramos no debe concebirse como un lujo ecologista, sino como una prioridad geopolítica y socioeconómica que exige políticas públicas de restauración, compensación justa a las comunidades locales y una gestión territorial sustentada en la evidencia científica.</p>
+                `,
+                questions: [
+                    {
+                        q: "¿Qué título sintetiza con mayor precisión el contenido global del texto?",
+                        rawOptions: [
+                            "El páramo andino: arquitectura hídrica, biodiversidad y amenazas antrópicas",
+                            "Técnicas modernas de ganadería extensiva en los suelos volcánicos",
+                            "El cultivo de pino y eucalipto como alternativa económica en los Andes",
+                            "Historia geológica de las nieves perpetuas en Sudamérica"
+                        ],
+                        explanation: "El texto aborda la función reguladora del agua, las adaptaciones biológicas y los peligros humanos que amenazan al páramo."
+                    },
+                    {
+                        q: "¿Cuál es la idea principal que defiende el autor?",
+                        rawOptions: [
+                            "La conservación del páramo es una prioridad socioeconómica vital debido a su irreemplazable capacidad de regulación hídrica, hoy amenazada por actividades humanas.",
+                            "Las altas precipitaciones de los Andes tropicales son el único factor que explica la abundancia de agua en ciudades como Quito y Bogotá.",
+                            "Los suelos andosoles pueden recuperarse rápidamente tras ser compactados por la minería y la ganadería.",
+                            "Las plantas del páramo carecen de mecanismos evolutivos para resistir las heladas nocturnas."
+                        ],
+                        explanation: "Recoge el núcleo argumentativo: la función hídrica insustituible del páramo y la urgencia de protegerlo frente a la degradación antrópica."
+                    },
+                    {
+                        q: "Según el texto, ¿por qué los suelos andosoles del páramo logran acumular tanta materia orgánica?",
+                        rawOptions: [
+                            "Porque las bajas temperaturas constantes desaceleran la descomposición orgánica.",
+                            "Porque reciben fertilización natural proveniente de las plantaciones de eucalipto.",
+                            "Porque las lluvias torrenciales arrastran sedimentos desde las nieves perpetuas.",
+                            "Porque carecen por completo de porosidad y evitan la filtración subterránea."
+                        ],
+                        explanation: "En el segundo párrafo se indica literalmente: 'Las bajas temperaturas predominantes durante todo el año ralentizan drásticamente la descomposición de la materia orgánica'."
+                    },
+                    {
+                        q: "Se puede inferir del cuarto párrafo que la forestación con pinos en el páramo resulta perjudicial porque:",
+                        rawOptions: [
+                            "Altera la cobertura vegetal nativa y deseca los suelos volcánicos, destruyendo su capacidad de almacenar agua.",
+                            "Atrae especies animales invasoras que devoran a los frailejones en pocos meses.",
+                            "Incrementa excesivamente las temperaturas nocturnas hasta derretir los glaciares cercanos.",
+                            "Impide que la radiación ultravioleta llegue a las raíces de los pajonales."
+                        ],
+                        explanation: "El texto incluye la forestación con exóticas entre las perturbaciones que destruyen la cobertura nativa y desecan el suelo volcánico."
+                    },
+                    {
+                        q: "¿Qué significa en el contexto del último párrafo la expresión 'régimen fluvial bimodal extremo'?",
+                        rawOptions: [
+                            "La alternancia drástica entre crecidas destructivas en invierno y escasez crítica de agua en verano.",
+                            "La existencia de dos ríos subterráneos que alimentan simultáneamente a las ciudades andinas.",
+                            "El equilibrio constante del caudal de los ríos durante los doce meses del año.",
+                            "La contaminación química de las cuencas altas y bajas por residuos agrícolas."
+                        ],
+                        explanation: "Inmediatamente después de los dos puntos, el texto explica el término: 'inundaciones y deslaves devastadores durante la época lluviosa, seguidos de sequías severas en el estiaje'."
+                    }
+                ]
+            },
+            {
+                id: "lectura_3",
+                title: "10. Comprensión Lectora III: Neurociencia y Memoria",
+                instruction: "Lea atentamente el siguiente ensayo de divulgación científica (+515 palabras) y responda las 5 preguntas.",
+                readingText: `
+                    <p>Durante décadas, la cultura popular y buena parte de la psicología clásica concibieron la memoria humana como una especie de archivo audiovisual fidedigno: una cámara de video mental que registra los acontecimientos tal como ocurren y los almacena intactos en carpetas cerebrales para su posterior reproducción. Sin embargo, los avances contemporáneos en neurociencia cognitiva han demolido por completo esta metáfora del almacenamiento pasivo. Hoy sabemos que recordar no equivale a reproducir una grabación estática, sino a ejecutar un complejo proceso dinámico de reconstrucción neural sumamente susceptible a la distorsión.</p>
+                    <p>Desde el punto de vista neurobiológico, la formación de un recuerdo atraviesa tres fases críticas: codificación, consolidación y recuperación. Durante la codificación, la información sensorial dispersa en distintas áreas de la corteza cerebral converge en el hipocampo, estructura fundamental ubicada en el lóbulo temporal medial que actúa como un director de orquesta integrando fragmentos visuales, auditivos y emocionales. Posteriormente, durante la consolidación —proceso que ocurre con especial intensidad durante el sueño profundo—, las conexiones sinápticas entre las neuronas involucradas se fortalecen mediante un fenómeno conocido como potenciación a largo plazo, transfiriendo gradualmente la huella mnémica hacia redes corticales distribuidas.</p>
+                    <p>El hallazgo más revolucionario de las últimas dos décadas radica en lo que sucede durante la tercera fase: la recuperación. Lejos de extraer un archivo inalterable, cada vez que evocamos un recuerdo, las redes neuronales asociadas entran temporalmente en un estado de labilidad o maleabilidad bioquímica. Para que ese recuerdo vuelva a almacenarse, el cerebro debe someterlo a un nuevo proceso de estabilización denominado «reconsolidación». Es precisamente durante esta ventana de vulnerabilidad cuando el recuerdo puede ser actualizado, enriquecido con nueva información o, por el contrario, contaminado por sugestiones externas, emociones presentes y creencias actuales del sujeto.</p>
+                    <p>Este carácter reconstructivo explica por qué los denominados «recuerdos vívidos» o memorias destello —aquellos asociados a eventos de alto impacto emocional, como una catástrofe o una noticia traumática— suelen generar una intensa sensación subjetiva de certeza absoluta, pese a contener inexactitudes objetivas significativas. La activación de la amígdala cerebral durante situaciones emocionalmente intensas potencia la sensación de vivacidad del recuerdo, pero no garantiza la fidelidad fotográfica de los detalles periféricos.</p>
+                    <p>Comprender la naturaleza maleable de la memoria tiene profundas implicaciones prácticas, especialmente en el ámbito jurídico y clínico. En los sistemas judiciales, por ejemplo, el testimonio de testigos presenciales ha sido históricamente considerado una prueba reina; no obstante, la evidencia neurocientífica demuestra que interrogatorios sugestivos o la exposición a relatos de terceros pueden implantar falsos recuerdos genuinamente creídos por el testigo. Así, lejos de ser un defecto evolutivo, la plasticidad de nuestra memoria revela que su función primordial no es ofrecer un registro histórico impecable del pasado, sino utilizar experiencias previas como materia prima flexible para simular escenarios futuros y optimizar nuestra supervivencia.</p>
+                `,
+                questions: [
+                    {
+                        q: "¿Cuál es el tema central que desarrolla el texto?",
+                        rawOptions: [
+                            "La naturaleza reconstructiva y maleable de la memoria humana desde la neurociencia cognitiva",
+                            "La importancia del sueño profundo para curar trastornos neurológicos degenerativos",
+                            "La infalibilidad de los testigos presenciales en los procesos penales modernos",
+                            "El funcionamiento exclusivo de la amígdala cerebral durante las pesadillas"
+                        ],
+                        explanation: "Todo el ensayo gira en torno a refutar la idea de la memoria como grabación exacta y explicar su carácter reconstructivo."
+                    },
+                    {
+                        q: "¿Cuál es la idea principal del texto?",
+                        rawOptions: [
+                            "La memoria humana no funciona como una grabación fija, sino como un sistema dinámico y reconstructivo cuya maleabilidad sirve para proyectar escenarios futuros.",
+                            "El hipocampo almacena permanentemente todos los detalles visuales y auditivos sin intervención de la corteza cerebral.",
+                            "Los recuerdos traumáticos son los únicos que conservan una fidelidad fotográfica absoluta con el paso de los años.",
+                            "La psicología clásica acertó al comparar el cerebro humano con una cámara de video de alta precisión."
+                        ],
+                        explanation: "Integra la tesis inicial (refutación de la grabación estática) y la conclusión evolutiva del último párrafo."
+                    },
+                    {
+                        q: "Literalmente, ¿qué ocurre durante el fenómeno de 'reconsolidación' mencionado en el tercer párrafo?",
+                        rawOptions: [
+                            "Un recuerdo evocado vuelve a estabilizarse tras haber estado en un estado bioquímicamente maleable.",
+                            "La información sensorial se pierde definitivamente durante las primeras horas del sueño.",
+                            "El hipocampo bloquea cualquier influencia de las emociones presentes sobre el pasado.",
+                            "Las neuronas destruyen las conexiones sinápticas antiguas para crear otras nuevas desde cero."
+                        ],
+                        explanation: "El tercer párrafo afirma que tras entrar en un estado de labilidad al ser evocado, 'el cerebro debe someterlo a un nuevo proceso de estabilización denominado reconsolidación'."
+                    },
+                    {
+                        q: "Del cuarto párrafo se puede inferir que la intensa convicción de estar recordando algo con exactitud:",
+                        rawOptions: [
+                            "No constituye una prueba objetiva de que los hechos hayan ocurrido exactamente así.",
+                            "Solo se produce cuando la amígdala cerebral permanece completamente inactiva.",
+                            "Garantiza que los detalles periféricos del evento permanezcan inalterables.",
+                            "Es exclusiva de personas con entrenamiento en memoria fotográfica."
+                        ],
+                        explanation: "El texto señala que la amígdala potencia 'la sensación subjetiva de certeza absoluta, pese a contener inexactitudes objetivas significativas'."
+                    },
+                    {
+                        q: "En el ámbito judicial, el conocimiento sobre la plasticidad de la memoria sugiere que:",
+                        rawOptions: [
+                            "Los testimonios oculares deben corroborarse con otras pruebas objetivas debido a su vulnerabilidad a la sugestión.",
+                            "Debe eliminarse por completo el derecho de los testigos a declarar en un juicio.",
+                            "Un testigo que duda de su relato siempre está mintiendo deliberadamente al tribunal.",
+                            "Los interrogatorios repetitivos mejoran la precisión histórica de los recuerdos del testigo."
+                        ],
+                        explanation: "Se deduce directamente de la advertencia sobre cómo los interrogatorios sugestivos pueden implantar falsos recuerdos creídos sinceramente por el testigo."
+                    }
+                ]
+            },
+            {
+                id: "lectura_4",
+                title: "11. Comprensión Lectora IV: Ética e Inteligencia Artificial",
+                instruction: "Lea atentamente el siguiente texto filosófico-tecnológico (+525 palabras) y responda las 5 preguntas.",
+                readingText: `
+                    <p>La irrupción acelerada de los sistemas de inteligencia artificial generativa y los algoritmos de aprendizaje profundo en esferas críticas de la vida social —como la medicina diagnóstica, la concesión de créditos financieros, la selección laboral y la administración de justicia— ha reavivado un debate ético de primer orden: el problema de la opacidad algorítmica y la dilución de la responsabilidad moral. A diferencia de los programas informáticos tradicionales, diseñados mediante reglas lógicas explícitas y auditables paso a paso por ingenieros humanos, las redes neuronales contemporáneas operan frecuentemente como auténticas «cajas negras». Procesan millones de parámetros estadísticos para emitir una decisión o predicción altamente eficaz, pero ni siquiera sus propios creadores pueden reconstruir con exactitud la cadena causal que condujo a un resultado específico.</p>
+                    <p>Esta opacidad técnica plantea un dilema filosófico y jurídico fundamental. En las sociedades democráticas modernas, el ejercicio legítimo de la autoridad exige el principio de explicabilidad: todo ciudadano afectado por una decisión institucional tiene derecho a conocer las razones que la sustentan para poder impugnarla si la considera injusta. Cuando un algoritmo deniega un tratamiento médico o califica a un individuo como de «alto riesgo de reincidencia delictiva» sin que exista una justificación comprensible en lenguaje humano, se vulnera el debido proceso y se instaura una forma silenciosa de autoritarismo tecnocrático.</p>
+                    <p>Aunado a la opacidad, emerge el fenómeno de los sesgos algorítmicos. Existe una creencia ampliamente difundida, aunque errónea, de que las decisiones tomadas por máquinas son intrínsecamente neutrales y objetivas por estar basadas en cálculos matemáticos. En realidad, los modelos de aprendizaje automático se entrenan con vastos conjuntos de datos históricos generados por sociedades humanas. Si dichos datos reflejan desigualdades estructurales previas —como discriminación racial, brechas de género o exclusión socioeconómica—, el algoritmo no solo absorberá esos prejuicios, sino que los amplificará y los revestirá con una pátina de infalibilidad científica, perpetuando la injusticia bajo la apariencia de neutralidad técnica.</p>
+                    <p>Frente a este panorama, surge la cuestión de la imputabilidad moral: cuando un sistema autónomo comete un error grave, ¿sobre quién recae la responsabilidad ética y legal? La tentación de atribuir agencia moral a la máquina resulta filosóficamente insostenible, pues los algoritmos carecen de conciencia, intencionalidad y capacidad de sufrir sanciones. Tampoco es aceptable que los desarrolladores y las corporaciones se escuden en la complejidad técnica del sistema para eludir su deber de diligencia.</p>
+                    <p>En consecuencia, el desarrollo tecnológico contemporáneo demanda una gobernanza ética robusta fundamentada en el principio de supervisión humana significativa. La inteligencia artificial debe concebirse como una herramienta de apoyo a la deliberación humana, nunca como un sustituto del juicio moral. Garantizar auditorías algorítmicas independientes, exigir transparencia en los datos de entrenamiento y preservar la última palabra en manos de agentes humanos responsables constituyen condiciones indispensables para que la innovación digital fortalezca, en lugar de socavar, la dignidad y la justicia social.</p>
+                `,
+                questions: [
+                    {
+                        q: "¿Cuál es el título más apropiado para este ensayo?",
+                        rawOptions: [
+                            "Opacidad algorítmica, sesgos y responsabilidad moral en la era de la IA",
+                            "Ventajas matemáticas de las redes neuronales sobre la programación clásica",
+                            "Cómo eliminar por completo los datos históricos en la informática moderna",
+                            "La sustitución inevitable de los jueces humanos por sistemas autónomos"
+                        ],
+                        explanation: "Abarca los tres pilares del texto: la caja negra algorítmica, la reproducción de sesgos y la imputabilidad moral humana."
+                    },
+                    {
+                        q: "¿Cuál es la idea principal del texto?",
+                        rawOptions: [
+                            "La opacidad y los sesgos de la inteligencia artificial exigen mantener la explicabilidad y la supervisión humana responsable para evitar injusticias tecnocráticas.",
+                            "Los algoritmos matemáticos son completamente neutrales y objetivos porque carecen de emociones humanas.",
+                            "Las redes neuronales deben tener personalidad jurídica para responder legalmente por sus propios errores.",
+                            "La programación tradicional mediante reglas explícitas es superior en eficacia estadística a las redes neuronales."
+                        ],
+                        explanation: "Resume la problemática planteada en los primeros párrafos y la tesis normativa desarrollada en la conclusión."
+                    },
+                    {
+                        q: "Según el primer párrafo, ¿por qué se denomina 'cajas negras' a las redes neuronales contemporáneas?",
+                        rawOptions: [
+                            "Porque ni sus creadores pueden reconstruir con exactitud la cadena causal que lleva a un resultado específico.",
+                            "Porque están fabricadas con materiales físicos que impiden observar sus circuitos internos.",
+                            "Porque funcionan sin necesidad de procesar ningún tipo de parámetro estadístico.",
+                            "Porque violan deliberadamente las leyes de propiedad intelectual de los programadores."
+                        ],
+                        explanation: "Literalmente el texto señala que procesan millones de parámetros para emitir un resultado, 'pero ni siquiera sus propios creadores pueden reconstruir con exactitud la cadena causal'."
+                    },
+                    {
+                        q: "De acuerdo con el tercer párrafo, se infiere que un algoritmo de selección de personal entrenado con datos históricos de una empresa discriminatoria:",
+                        rawOptions: [
+                            "Reproducirá y legitimará matemáticamente los mismos patrones de exclusión del pasado.",
+                            "Corregirá automáticamente las brechas de género gracias a su imparcialidad lógica.",
+                            "Rechazará todos los datos históricos por considerarlos carentes de rigor estadístico.",
+                            "Alertará a los directivos sobre la ilegalidad de sus prácticas anteriores."
+                        ],
+                        explanation: "El texto explica que el algoritmo absorbe las desigualdades presentes en los datos históricos y 'los amplificará y los revestirá con una pátina de infalibilidad científica'."
+                    },
+                    {
+                        q: "¿Por qué sostiene el autor que atribuir responsabilidad moral a una máquina es filosóficamente insostenible?",
+                        rawOptions: [
+                            "Porque los sistemas artificiales carecen de conciencia, intención y susceptibilidad ante una sanción.",
+                            "Porque las máquinas siempre obedecen órdenes directas sin margen de error estadístico.",
+                            "Porque los tribunales internacionales prohíben investigar el código fuente de las empresas.",
+                            "Porque la responsabilidad moral solo aplica a daños físicos y no a decisiones financieras."
+                        ],
+                        explanation: "En el cuarto párrafo se afirma textualmente: 'pues los algoritmos carecen de conciencia, intencionalidad y capacidad de sufrir sanciones'."
+                    }
+                ]
+            },
+            {
+                id: "lectura_5",
+                title: "12. Comprensión Lectora V: Sociolingüística y Lenguas Originarias",
+                instruction: "Lea atentamente el siguiente texto humanístico (+520 palabras) y responda las 5 preguntas finales.",
+                readingText: `
+                    <p>Cada dos semanas, en algún rincón del planeta, fallece el último hablante fluido de una lengua ancestral, llevándose consigo un universo irrepetible de conocimientos ecológicos, categorías filosóficas, tradiciones orales y formas singulares de conceptualizar la realidad. Según estimaciones de la UNESCO, cerca de la mitad de los aproximadamente siete mil idiomas que se hablan actualmente en el mundo corren el riesgo de desaparecer antes de finalizar el presente siglo. En América Latina, y particularmente en regiones de enorme diversidad cultural como el Ecuador, la vitalidad de lenguas originarias como el kichwa, el shuar chicham, el awapit o el zápara enfrenta presiones históricas y contemporáneas que amenazan su transmisión intergeneracional.</p>
+                    <p>La extinción lingüística rara vez ocurre de manera espontánea o por una supuesta inferioridad estructural de las lenguas minorizadas; por el contrario, responde a procesos asimétricos de poder político, económico y simbólico. Durante siglos, los modelos estatales monoculturales impusieron lenguas hegemónicas como único vehículo legítimo para la educación formal, la administración pública y el ascenso social. Como consecuencia de esta diglosia conflictiva, millones de hablantes indígenas interiorizaron el estigma lingüístico, optando dolorosamente por no transmitir su lengua materna a sus hijos para protegerlos de la discriminación y facilitar su inserción en los mercados laborales urbanos.</p>
+                    <p>Desde una perspectiva antropológica y cognitiva, la pérdida de una lengua constituye una tragedia epistemológica comparable a la extinción de una especie biológica. De acuerdo con versiones moderadas de la hipótesis de relatividad lingüística, cada idioma estructura de manera particular la atención y la experiencia humana del entorno. Así, numerosas lenguas amazónicas y andinas codifican en su gramática distinciones evidenciales obligatorias —exigiendo al hablante especificar si conoce un hecho por experiencia directa, por deducción o por testimonio ajeno— o albergan taxonomías botánicas y medicinales sumamente detalladas que la ciencia occidental apenas comienza a catalogar.</p>
+                    <p>Revertir el desplazamiento lingüístico exige trascender las declaraciones meramente folclóricas o simbólicas en los textos constitucionales. Una revitalización lingüística efectiva requiere políticas integrales de educación intercultural bilingüe de alta calidad, donde la lengua originaria no sea relegada a una asignatura marginal o a un puente transitorio hacia el castellano, sino empleada como lengua vehicular de ciencia, literatura y pensamiento crítico en todos los niveles educativos. Asimismo, resulta imprescindible democratizar su presencia en los medios de comunicación, la producción editorial y los entornos digitales contemporáneos.</p>
+                    <p>En última instancia, defender la diversidad lingüística no implica encerrar a las culturas originarias en una vitrina museística refractaria al cambio, sino garantizar su derecho fundamental a habitar la modernidad desde su propia voz. Preservar el mosaico idiomático de la humanidad equivale a resguardar el patrimonio intelectual colectivo de nuestra especie, asegurando que las generaciones venideras dispongan de múltiples ventanas conceptuales para interpretar y enriquecer el mundo.</p>
+                `,
+                questions: [
+                    {
+                        q: "¿Cuál es el título más adecuado para el texto leído?",
+                        rawOptions: [
+                            "La extinción de las lenguas originarias: causas sociopolíticas y urgencia de revitalización",
+                            "Ventajas económicas de adoptar un único idioma global en América Latina",
+                            "Análisis gramatical de las lenguas europeas durante la época colonial",
+                            "El aislamiento cultural como único método para salvar los idiomas amazónicos"
+                        ],
+                        explanation: "El texto analiza por qué desaparecen las lenguas originarias, qué se pierde cognitivamente con ellas y cómo revitalizarlas."
+                    },
+                    {
+                        q: "¿Cuál es la idea principal del texto?",
+                        rawOptions: [
+                            "La desaparición de lenguas originarias, provocada por relaciones asimétricas de poder, representa una pérdida epistemológica grave que exige políticas educativas y sociales reales de revitalización.",
+                            "Las lenguas indígenas desaparecen porque carecen de estructuras gramaticales aptas para expresar conceptos científicos modernos.",
+                            "Basta con reconocer la oficialidad de las lenguas ancestrales en la Constitución para garantizar su supervivencia automática.",
+                            "La educación intercultural bilingüe debe servir únicamente como un puente rápido para que los niños aprendan castellano."
+                        ],
+                        explanation: "Sintetiza el diagnóstico causal, el valor epistemológico y la propuesta de solución integral presentada en los párrafos 4 y 5."
+                    },
+                    {
+                        q: "Según el segundo párrafo, ¿por qué muchos padres indígenas decidieron no enseñar su lengua materna a sus hijos?",
+                        rawOptions: [
+                            "Para evitarles la discriminación social y favorecer su acceso al ámbito laboral y educativo hegemónico.",
+                            "Porque olvidaron por completo su idioma tras migrar a las zonas rurales.",
+                            "Porque las leyes prohibían expresamente hablar lenguas originarias dentro del hogar.",
+                            "Porque consideraban que las lenguas hegemónicas tenían menos prestigio económico."
+                        ],
+                        explanation: "Literalmente se indica que optaron por ello 'para protegerlos de la discriminación y facilitar su inserción en los mercados laborales urbanos'."
+                    },
+                    {
+                        q: "A partir del tercer párrafo, se puede inferir que las lenguas con 'distinciones evidenciales obligatorias':",
+                        rawOptions: [
+                            "Obligan al hablante a precisar gramaticalmente la fuente de su conocimiento al formular una afirmación.",
+                            "Impiden que sus hablantes puedan distinguir entre la realidad y la ficción literaria.",
+                            "Carecen de vocabulario relacionado con la botánica y la medicina tradicional.",
+                            "Son idénticas en su estructura sintáctica al castellano y al inglés."
+                        ],
+                        explanation: "El párrafo define estas distinciones como aquellas que exigen 'al hablante especificar si conoce un hecho por experiencia directa, por deducción o por testimonio ajeno'."
+                    },
+                    {
+                        q: "¿Qué postura rechaza explícitamente el autor en el párrafo de cierre?",
+                        rawOptions: [
+                            "Concebir la preservación cultural como un aislamiento estático ajeno a la modernidad.",
+                            "Incorporar las lenguas ancestrales en las plataformas digitales y medios de comunicación.",
+                            "Reconocer el valor intelectual y filosófico de los idiomas minorizados.",
+                            "Garantizar el derecho de los pueblos originarios a expresarse en su propia lengua."
+                        ],
+                        explanation: "El autor afirma que defender la diversidad 'no implica encerrar a las culturas originarias en una vitrina museística refractaria al cambio'."
+                    }
+                ]
+            }
+        ];
+
+        // ============================================================================
+        // ESTADO DE LA APLICACIÓN Y MOTOR DE ALEATORIZACIÓN
+        // ============================================================================
+        let processedSections = [];
+        let currentSectionIndex = 0;
+        let userAnswers = {}; // { "sinonimos_0": 2, ... }
+        let timerInterval = null;
+        let secondsElapsed = 0;
+        let examSubmitted = false;
+
+        // Algoritmo Fisher-Yates para barajar arreglos sin sesgo ni patrones predecibles
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Prepara los datos barajando las opciones de cada pregunta
+        function initializeExamData() {
+            processedSections = examSections.map((sec) => {
+                const shuffledQuestions = sec.questions.map((item, qIdx) => {
+                    const correctText = item.rawOptions[0];
+                    const mixedOptions = shuffleArray(item.rawOptions);
+                    const newCorrectIndex = mixedOptions.indexOf(correctText);
+                    return {
+                        uid: `${sec.id}_${qIdx}`,
+                        q: item.q,
+                        options: mixedOptions,
+                        correctIndex: newCorrectIndex,
+                        explanation: item.explanation
+                    };
+                });
+
+                return {
+                    ...sec,
+                    questions: shuffledQuestions
+                };
+            });
+        }
+
+        // ============================================================================
+        // FUNCIONES DE INTERFAZ Y NAVEGACIÓN
+        // ============================================================================
+        function startExam() {
+            initializeExamData();
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('exam-screen').classList.remove('hidden');
+            
+            renderSidebar();
+            renderCurrentSection();
+            startTimer();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+                const secs = String(secondsElapsed % 60).padStart(2, '0');
+                document.getElementById('timer').textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function renderSidebar() {
+            const nav = document.getElementById('section-nav');
+            nav.innerHTML = '';
+
+            processedSections.forEach((sec, idx) => {
+                const answeredInSec = sec.questions.filter(q => userAnswers[q.uid] !== undefined).length;
+                const totalInSec = sec.questions.length;
+                const isComplete = answeredInSec === totalInSec;
+                const isActive = idx === currentSectionIndex;
+
+                const btn = document.createElement('button');
+                btn.onclick = () => {
+                    currentSectionIndex = idx;
+                    renderSidebar();
+                    renderCurrentSection();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                };
+
+                btn.className = `w-full text-left px-3 py-2.5 rounded-xl text-xs font-medium flex items-center justify-between transition ${
+                    isActive 
+                        ? 'bg-[#003366] text-white shadow-sm' 
+                        : 'hover:bg-slate-100 text-slate-700'
+                }`;
+
+                btn.innerHTML = `
+                    <span class="truncate pr-2">${sec.title}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0 ${
+                        isActive 
+                            ? 'bg-blue-500 text-white' 
+                            : isComplete 
+                                ? 'bg-emerald-100 text-emerald-800' 
+                                : 'bg-slate-200 text-slate-600'
+                    }">
+                        ${answeredInSec}/${totalInSec}
+                    </span>
+                `;
+                nav.appendChild(btn);
+            });
+
+            updateGlobalProgress();
+        }
+
+        function updateGlobalProgress() {
+            const totalQuestions = processedSections.reduce((acc, s) => acc + s.questions.length, 0);
+            const answeredTotal = Object.keys(userAnswers).length;
+            const percentage = Math.round((answeredTotal / totalQuestions) * 100);
+
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+            document.getElementById('answered-count').textContent = `${answeredTotal} / ${totalQuestions}`;
+        }
+
+        function renderCurrentSection() {
+            const sec = processedSections[currentSectionIndex];
+            
+            // Actualizar encabezado de sección
+            document.getElementById('section-badge').textContent = `Bloque ${currentSectionIndex + 1} de ${processedSections.length}`;
+            document.getElementById('section-title').textContent = sec.title;
+            document.getElementById('section-instruction').textContent = sec.instruction;
+            document.getElementById('section-indicator').textContent = `Sección ${currentSectionIndex + 1} de ${processedSections.length}`;
+
+            // Mostrar u ocultar texto de lectura
+            const readingContainer = document.getElementById('reading-container');
+            if (sec.readingText) {
+                readingContainer.classList.remove('hidden');
+                const readingTextEl = document.getElementById('reading-text');
+                readingTextEl.innerHTML = sec.readingText;
+                readingTextEl.scrollTop = 0;
+
+                // Calcular conteo exacto de palabras
+                const plainText = readingTextEl.innerText || readingTextEl.textContent;
+                const words = plainText.trim().split(/\s+/).length;
+                document.getElementById('word-count-badge').textContent = `${words} palabras`;
+            } else {
+                readingContainer.classList.add('hidden');
+            }
+
+            // Renderizar preguntas
+            const qContainer = document.getElementById('questions-container');
+            qContainer.innerHTML = '';
+
+            // Calcular número global de pregunta
+            let globalStartNum = 1;
+            for (let i = 0; i < currentSectionIndex; i++) {
+                globalStartNum += processedSections[i].questions.length;
+            }
+
+            const letters = ['A', 'B', 'C', 'D'];
+
+            sec.questions.forEach((item, idx) => {
+                const qNum = globalStartNum + idx;
+                const selectedOpt = userAnswers[item.uid];
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 transition hover:border-blue-300';
+
+                let optionsHtml = '';
+                item.options.forEach((optText, optIdx) => {
+                    const isChecked = selectedOpt === optIdx;
+                    optionsHtml += `
+                        <label onclick="selectOption('${item.uid}', ${optIdx})" 
+                               class="flex items-start space-x-3 p-3.5 rounded-xl border cursor-pointer transition select-none ${
+                                   isChecked 
+                                       ? 'bg-blue-50 border-[#0072ce] ring-1 ring-[#0072ce]' 
+                                       : 'border-slate-200 hover:bg-slate-50'
+                               }">
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5 ${
+                                isChecked 
+                                    ? 'bg-[#003366] text-white' 
+                                    : 'bg-slate-100 text-slate-600'
+                            }">
+                                ${letters[optIdx]}
+                            </span>
+                            <span class="text-sm sm:text-base text-slate-800 leading-snug">${optText}</span>
+                        </label>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="bg-slate-800 text-white text-xs font-bold px-2.5 py-1 rounded-md mt-0.5 flex-shrink-0">
+                            Pregunta ${qNum}
+                        </span>
+                        <p class="font-semibold text-slate-900 text-base sm:text-lg leading-snug">${item.q}</p>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2.5">
+                        ${optionsHtml}
+                    </div>
+                `;
+                qContainer.appendChild(card);
+            });
+
+            // Control de botones Anterior / Siguiente
+            document.getElementById('btn-prev').disabled = currentSectionIndex === 0;
+            const btnNext = document.getElementById('btn-next');
+            if (currentSectionIndex === processedSections.length - 1) {
+                btnNext.textContent = 'Finalizar y Calificar ✓';
+                btnNext.className = 'px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-500 transition shadow';
+                btnNext.onclick = confirmFinish;
+            } else {
+                btnNext.textContent = 'Siguiente →';
+                btnNext.className = 'px-5 py-2.5 rounded-xl bg-[#003366] text-white font-semibold hover:bg-[#004c99] transition';
+                btnNext.onclick = () => changeSection(1);
+            }
+        }
+
+        function selectOption(uid, optIdx) {
+            if (examSubmitted) return;
+            userAnswers[uid] = optIdx;
+            renderCurrentSection();
+            renderSidebar();
+        }
+
+        function changeSection(delta) {
+            const newIdx = currentSectionIndex + delta;
+            if (newIdx >= 0 && newIdx < processedSections.length) {
+                currentSectionIndex = newIdx;
+                renderSidebar();
+                renderCurrentSection();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // ============================================================================
+        // FINALIZACIÓN Y CALIFICACIÓN
+        // ============================================================================
+        function confirmFinish() {
+            const totalQuestions = processedSections.reduce((acc, s) => acc + s.questions.length, 0);
+            const answeredTotal = Object.keys(userAnswers).length;
+            const unanswered = totalQuestions - answeredTotal;
+
+            const modal = document.getElementById('custom-modal');
+            const modalBody = document.getElementById('modal-body');
+
+            if (unanswered > 0) {
+                modalBody.textContent = `Has respondido ${answeredTotal} de ${totalQuestions} preguntas (te faltan ${unanswered}). ¿Deseas entregar y calificar tu simulación ahora?`;
+            } else {
+                modalBody.textContent = `Has completado las ${totalQuestions} preguntas del simulador. ¿Deseas ver tus resultados y retroalimentación?`;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function finishExam() {
+            closeModal();
+            examSubmitted = true;
+            clearInterval(timerInterval);
+
+            document.getElementById('exam-screen').classList.add('hidden');
+            document.getElementById('btn-finish-top').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+
+            let totalCorrect = 0;
+            let totalQuestions = 0;
+            const breakdownContainer = document.getElementById('category-breakdown');
+            breakdownContainer.innerHTML = '';
+
+            processedSections.forEach(sec => {
+                let secCorrect = 0;
+                sec.questions.forEach(q => {
+                    totalQuestions++;
+                    if (userAnswers[q.uid] === q.correctIndex) {
+                        totalCorrect++;
+                        secCorrect++;
+                    }
+                });
+
+                const pct = Math.round((secCorrect / sec.questions.length) * 100);
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200';
+                row.innerHTML = `
+                    <span class="font-medium text-slate-700 truncate pr-2">${sec.title}</span>
+                    <span class="font-bold px-2.5 py-1 rounded-lg text-xs ${
+                        pct >= 70 ? 'bg-emerald-100 text-emerald-800' : pct >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
+                    }">
+                        ${secCorrect} / ${sec.questions.length} (${pct}%)
+                    </span>
+                `;
+                breakdownContainer.appendChild(row);
+            });
+
+            const scoreOver1000 = Math.round((totalCorrect / totalQuestions) * 1000);
+            document.getElementById('score-total').textContent = `${totalCorrect} / ${totalQuestions}`;
+            document.getElementById('score-thousand').textContent = `${scoreOver1000} pts`;
+            document.getElementById('final-time').textContent = document.getElementById('timer').textContent;
+
+            buildDetailedReview();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleReview() {
+            const rev = document.getElementById('review-container');
+            rev.classList.toggle('hidden');
+            if (!rev.classList.contains('hidden')) {
+                rev.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function buildDetailedReview() {
+            const container = document.getElementById('review-container');
+            container.innerHTML = '<h3 class="text-2xl font-bold text-slate-900 mb-4">Solucionario Comentado</h3>';
+            const letters = ['A', 'B', 'C', 'D'];
+            let qCounter = 1;
+
+            processedSections.forEach(sec => {
+                const secHeader = document.createElement('div');
+                secHeader.className = 'bg-[#003366] text-white px-5 py-3 rounded-xl font-bold text-lg mt-6';
+                secHeader.textContent = sec.title;
+                container.appendChild(secHeader);
+
+                sec.questions.forEach(q => {
+                    const userChoice = userAnswers[q.uid];
+                    const isCorrect = userChoice === q.correctIndex;
+
+                    const card = document.createElement('div');
+                    card.className = `bg-white rounded-2xl p-5 border-l-4 shadow-sm ${
+                        isCorrect ? 'border-emerald-500' : 'border-rose-500'
+                    }`;
+
+                    let optsHtml = '';
+                    q.options.forEach((opt, idx) => {
+                        let style = 'bg-slate-50 border-slate-200 text-slate-600';
+                        let badge = '';
+
+                        if (idx === q.correctIndex) {
+                            style = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold';
+                            badge = '<span class="ml-auto text-xs font-bold text-emerald-700">✓ Correcta</span>';
+                        } else if (idx === userChoice && !isCorrect) {
+                            style = 'bg-rose-50 border-rose-400 text-rose-900';
+                            badge = '<span class="ml-auto text-xs font-bold text-rose-700">✗ Tu respuesta</span>';
+                        }
+
+                        optsHtml += `
+                            <div class="flex items-center px-3 py-2 rounded-lg border text-sm ${style}">
+                                <span class="font-bold mr-2">${letters[idx]})</span>
+                                <span>${opt}</span>
+                                ${badge}
+                            </div>
+                        `;
+                    });
+
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Pregunta ${qCounter++}</span>
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                                isCorrect ? 'bg-emerald-100 text-emerald-800' : userChoice === undefined ? 'bg-slate-200 text-slate-700' : 'bg-rose-100 text-rose-800'
+                            }">
+                                ${isCorrect ? 'Acierto' : userChoice === undefined ? 'Sin responder' : 'Incorrecta'}
+                            </span>
+                        </div>
+                        <p class="font-semibold text-slate-900 mb-3">${q.q}</p>
+                        <div class="space-y-1.5 mb-3">${optsHtml}</div>
+                        <div class="bg-blue-50/70 p-3 rounded-xl text-xs sm:text-sm text-slate-700 border border-blue-100">
+                            <strong class="text-[#003366]">Justificación académica:</strong> ${q.explanation}
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
